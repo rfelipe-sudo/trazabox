@@ -9,12 +9,16 @@
 ///   además es el fallback para actividades no reconocidas.
 ///
 /// Notas:
-/// - "CABLES DROP" del Excel = nuestras 4 categorías Drop; el mín/máx es del
-///   GRUPO completo (1 drop en total, obligatorio en altas y traslados).
+/// - "CABLES DROP" del Excel = nuestras 8 categorías Drop (4 largos
+///   FastConnect/bayoneta + 4 largos Optitap, separadas desde 2026-12-29 para
+///   que un drop no descuente el otro tipo); el mín/máx es del GRUPO completo
+///   (1 drop en total, Optitap o no, obligatorio en altas y traslados).
 /// - ONT / IPTV (decos) / Extensores del Excel no se validan aquí: los
 ///   equipos seriados vienen SOLO LECTURA desde TOA (equipos_seriados_traza).
-/// - Cambio 2026-11-17 (sobre el Excel): máximo Cable UTP 50 m y Grampa
-///   blanca 30 u, en las 3 recetas.
+/// - Cambio sobre el Excel, en las 3 recetas: máximo Cable UTP 80 m y Grampa
+///   blanca 50 u (2026-12-29; antes 50 m / 30 u desde 2026-11-17).
+///   Pasacables/pasamuros negro y blanco máx 20 c/u (2026-12-29; Excel: 2).
+///   Ficha de abonado: solo la BLANCA FTTH, máx 2 (2026-12-29; Excel: 1).
 /// - HFC fuera del consumo desde 2026-11-17: las actividades HFC no se listan
 ///   y el material HFC (cable coaxial, conector F RG-6) no se ofrece.
 library;
@@ -51,6 +55,10 @@ const kCategoriasConsumo = <CategoriaMaterial>[
   CategoriaMaterial('Drop 150m'),
   CategoriaMaterial('Drop 200m'),
   CategoriaMaterial('Drop 300m'),
+  CategoriaMaterial('Drop Optitap 100m'),
+  CategoriaMaterial('Drop Optitap 150m'),
+  CategoriaMaterial('Drop Optitap 200m'),
+  CategoriaMaterial('Drop Optitap 300m'),
   CategoriaMaterial('Roseta'),
   CategoriaMaterial('Jumper'),
   CategoriaMaterial('Conector de campo'),
@@ -66,6 +74,7 @@ const kCategoriasConsumo = <CategoriaMaterial>[
   CategoriaMaterial('Conector RJ45'),
   CategoriaMaterial('Micro USB'),
   CategoriaMaterial('Cable HDMI'),
+  CategoriaMaterial('Extensión HDMI'),
   // HFC (cable coaxial, conector F) retirado del consumo el 2026-11-17.
   // Seriados: las series NO las elige el técnico — vienen pre-cargadas
   // (solo lectura) desde lo registrado en TOA (equipos_seriados_traza).
@@ -91,6 +100,10 @@ const kConsumoCategoriasDrop = [
   'Drop 150m',
   'Drop 200m',
   'Drop 300m',
+  'Drop Optitap 100m',
+  'Drop Optitap 150m',
+  'Drop Optitap 200m',
+  'Drop Optitap 300m',
 ];
 
 /// Máximo de drops en total por orden (Excel: CABLES DROP máx 1).
@@ -110,7 +123,11 @@ const _reglasAltasMigracion = [
   ConsumoRegla(categoria: 'Drop 150m', maximo: 1),
   ConsumoRegla(categoria: 'Drop 200m', maximo: 1),
   ConsumoRegla(categoria: 'Drop 300m', maximo: 1),
-  ConsumoRegla(categoria: 'Ficha de abonado', minimo: 1, maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 100m', maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 150m', maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 200m', maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 300m', maximo: 1),
+  ConsumoRegla(categoria: 'Ficha de abonado', minimo: 1, maximo: 2),
   ConsumoRegla(categoria: 'Soportes drop', maximo: 15),
   ConsumoRegla(categoria: 'Cáncamos', maximo: 2),
   ConsumoRegla(categoria: 'Amarras plásticas', minimo: 5, maximo: 10),
@@ -118,13 +135,14 @@ const _reglasAltasMigracion = [
   ConsumoRegla(categoria: 'Jumper', minimo: 1, maximo: 1),
   ConsumoRegla(categoria: 'Conector de campo', minimo: 1, maximo: 2),
   ConsumoRegla(categoria: 'Micro USB', maximo: 1),
-  ConsumoRegla(categoria: 'Pasacable negro', maximo: 2),
-  ConsumoRegla(categoria: 'Pasacable blanco', maximo: 2),
-  ConsumoRegla(categoria: 'Cable UTP', maximo: 50),
+  ConsumoRegla(categoria: 'Pasacable negro', maximo: 20),
+  ConsumoRegla(categoria: 'Pasacable blanco', maximo: 20),
+  ConsumoRegla(categoria: 'Cable UTP', maximo: 80),
   ConsumoRegla(categoria: 'Conector RJ45', maximo: 2),
   ConsumoRegla(categoria: 'Grampa negra', maximo: 10),
-  ConsumoRegla(categoria: 'Grampa blanca', maximo: 30),
+  ConsumoRegla(categoria: 'Grampa blanca', maximo: 50),
   ConsumoRegla(categoria: 'Cable HDMI', maximo: 3),
+  ConsumoRegla(categoria: 'Extensión HDMI', maximo: 3),
 ];
 
 // "Recetas exclusiva Traslados" (Alta Traslado) — mismos materiales que altas
@@ -133,7 +151,11 @@ const _reglasTraslados = [
   ConsumoRegla(categoria: 'Drop 150m', maximo: 1),
   ConsumoRegla(categoria: 'Drop 200m', maximo: 1),
   ConsumoRegla(categoria: 'Drop 300m', maximo: 1),
-  ConsumoRegla(categoria: 'Ficha de abonado', minimo: 1, maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 100m', maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 150m', maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 200m', maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 300m', maximo: 1),
+  ConsumoRegla(categoria: 'Ficha de abonado', minimo: 1, maximo: 2),
   ConsumoRegla(categoria: 'Soportes drop', maximo: 15),
   ConsumoRegla(categoria: 'Cáncamos', maximo: 2),
   ConsumoRegla(categoria: 'Amarras plásticas', minimo: 5, maximo: 10),
@@ -141,13 +163,14 @@ const _reglasTraslados = [
   ConsumoRegla(categoria: 'Jumper', minimo: 1, maximo: 1),
   ConsumoRegla(categoria: 'Conector de campo', minimo: 1, maximo: 2),
   ConsumoRegla(categoria: 'Micro USB', maximo: 1),
-  ConsumoRegla(categoria: 'Pasacable negro', maximo: 2),
-  ConsumoRegla(categoria: 'Pasacable blanco', maximo: 2),
-  ConsumoRegla(categoria: 'Cable UTP', maximo: 50),
+  ConsumoRegla(categoria: 'Pasacable negro', maximo: 20),
+  ConsumoRegla(categoria: 'Pasacable blanco', maximo: 20),
+  ConsumoRegla(categoria: 'Cable UTP', maximo: 80),
   ConsumoRegla(categoria: 'Conector RJ45', maximo: 2),
   ConsumoRegla(categoria: 'Grampa negra', maximo: 10),
-  ConsumoRegla(categoria: 'Grampa blanca', maximo: 30),
+  ConsumoRegla(categoria: 'Grampa blanca', maximo: 50),
   ConsumoRegla(categoria: 'Cable HDMI', maximo: 3),
+  ConsumoRegla(categoria: 'Extensión HDMI', maximo: 3),
 ];
 
 // "Receta General Reparaciones-Modificaciones-upgrade-downgrade"
@@ -156,7 +179,11 @@ const _reglasReparacionesModificaciones = [
   ConsumoRegla(categoria: 'Drop 150m', maximo: 1),
   ConsumoRegla(categoria: 'Drop 200m', maximo: 1),
   ConsumoRegla(categoria: 'Drop 300m', maximo: 1),
-  ConsumoRegla(categoria: 'Ficha de abonado', maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 100m', maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 150m', maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 200m', maximo: 1),
+  ConsumoRegla(categoria: 'Drop Optitap 300m', maximo: 1),
+  ConsumoRegla(categoria: 'Ficha de abonado', maximo: 2),
   ConsumoRegla(categoria: 'Soportes drop', maximo: 15),
   ConsumoRegla(categoria: 'Cáncamos', maximo: 2),
   ConsumoRegla(categoria: 'Amarras plásticas', maximo: 10),
@@ -164,13 +191,14 @@ const _reglasReparacionesModificaciones = [
   ConsumoRegla(categoria: 'Jumper', maximo: 1),
   ConsumoRegla(categoria: 'Conector de campo', maximo: 2),
   ConsumoRegla(categoria: 'Micro USB', maximo: 1),
-  ConsumoRegla(categoria: 'Pasacable negro', maximo: 2),
-  ConsumoRegla(categoria: 'Pasacable blanco', maximo: 2),
-  ConsumoRegla(categoria: 'Cable UTP', maximo: 50),
+  ConsumoRegla(categoria: 'Pasacable negro', maximo: 20),
+  ConsumoRegla(categoria: 'Pasacable blanco', maximo: 20),
+  ConsumoRegla(categoria: 'Cable UTP', maximo: 80),
   ConsumoRegla(categoria: 'Conector RJ45', maximo: 2),
   ConsumoRegla(categoria: 'Grampa negra', maximo: 10),
-  ConsumoRegla(categoria: 'Grampa blanca', maximo: 30),
+  ConsumoRegla(categoria: 'Grampa blanca', maximo: 50),
   ConsumoRegla(categoria: 'Cable HDMI', maximo: 3),
+  ConsumoRegla(categoria: 'Extensión HDMI', maximo: 3),
 ];
 
 // ── Matcheo tipo de actividad → receta (vínculos del Excel) ──────────────────

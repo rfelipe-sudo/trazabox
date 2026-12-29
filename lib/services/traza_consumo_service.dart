@@ -210,6 +210,17 @@ class TrazaConsumoService {
     final n = nombreErp.toUpperCase();
 
     // ── Variantes específicas del catálogo traza ──
+    // HDMI (2026-12-29): antes que las reglas de deco, porque "CABLE HDMI
+    // PARA STB HD" calzaba como Decodificador por el "STB ". La extensión va
+    // aparte para que "Cable HDMI" no la descuente (tenía el mayor saldo).
+    // Los STB HDMI STICK siguen como Decodificador; Raspberry queda fuera.
+    if (n.contains('HDMI')) {
+      if (n.contains('EXTENSION') || n.contains('EXTENSIÓN')) {
+        return 'Extensión HDMI';
+      }
+      if (n.contains('CABLE')) return 'Cable HDMI';
+    }
+
     // "ET TOP BOX": así viene de SAP (SET TOP BOX con la S cortada).
     if (n.contains('TOP BOX')) return 'Decodificador';
     if (n.contains('CONECTOR') && n.contains('RAPIDO')) {
@@ -224,19 +235,35 @@ class TrazaConsumoService {
     if (n.contains('ABRAZADERA') && n.contains('GALAXI')) {
       return 'Soportes drop';
     }
-    // Drops "OPTITAP" que no traen la palabra DROP en el nombre.
-    if (n.contains('OPTITAP')) {
+    // Drop en carrete / granel (1 km, saldo en metros): fuera del consumo
+    // (2026-12-29). Sin esto "DROP 1000M" calzaba como Drop 100m.
+    if (n.contains('DROP') &&
+        (n.contains('1KM') ||
+            n.contains('1000M') ||
+            n.contains('GRANEL') ||
+            (n.contains('CARRETE') && !n.contains('SIN CARRETE')))) {
+      return null;
+    }
+
+    // Drops OPTITAP: categoría propia por largo (2026-12-29), para que su
+    // rebaja nunca caiga en un FastConnect/bayoneta ni al revés. Va antes de
+    // la regla genérica de DROP. "OPTITAT" = typo del ERP (DROP GALAXY 300M).
+    if (n.contains('OPTITAP') || n.contains('OPTITAT')) {
       final drop = _dropPorLargo(n);
-      if (drop != null) return drop;
+      if (drop != null) return drop.replaceFirst('Drop ', 'Drop Optitap ');
     }
 
     // ── Reglas base (mismas de KRP/agente) ──
     if (n.contains('ROSETA')) return 'Roseta';
     if (n.contains('JUMPER') || n.contains('LATIGUILLO')) return 'Jumper';
     if (n.contains('AMARRA')) return 'Amarras plásticas';
+    // Ficha de abonado (2026-12-29): SOLO la blanca FTTH
+    // (ID-0001-9999-03390). Las demás (negra seriada, amarilla, REDGLOBAL,
+    // HFC…) quedan fuera del consumo.
     if (n.contains('FICHA') &&
         (n.contains('ABONADO') || n.contains('CLIENTE'))) {
-      return 'Ficha de abonado';
+      final limpio = n.split(RegExp(r'\s+')).join(' ').trim();
+      return limpio == 'FICHA ABONADO BLANCA FTTH' ? 'Ficha de abonado' : null;
     }
     if ((n.contains('SOPORTE') &&
             (n.contains('DROP') || n.contains('CABLE'))) ||
@@ -299,7 +326,6 @@ class TrazaConsumoService {
       return 'Conector RJ45';
     }
     if (n.contains('MICRO USB')) return 'Micro USB';
-    if (n.contains('HDMI')) return 'Cable HDMI';
 
     // ── HFC: fuera del consumo (2026-11-17) ──
     // Ya no se declaran actividades HFC y el material coaxial no se ofrece en
